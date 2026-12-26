@@ -1,234 +1,262 @@
-/*UTILITIES*/
-.text-center {
-  text-align: center;
+/* TOKENS */
+:root {
+  color-scheme: light;
+  --canopy: #1d4a35;
+  --canopy-deep: #123427;
+  --ground: #edf1dc;
+  --card: #fcfdf5;
+  --ink: #17271e;
+  --ink-soft: #4b5c50;
+  --line: #c3cdb0;
+  --honey: #f3c85b;
+  --sap: #a3243a;
+  --amber: #8a5200;
+  --teal: #0d6372;
+  --accent: var(--canopy);
+  --display: "Grenze Gotisch", "Palatino Linotype", serif;
+  --body: "Alegreya Sans", "Segoe UI", sans-serif;
+  --bar: 52px;
 }
 
-.hidden {
-  display: none;
-}
+/* One accent per playbook, inherited by everything inside it */
+#Bloodline-container, #Bloodline-display, #ub-bloodline { --accent: var(--sap); }
+#Origin-container, #Origin-display, #ub-origin { --accent: var(--amber); }
+#Post-container, #Post-display, #ub-post { --accent: var(--teal); }
 
-/*ELEMENTS*/
-header {
-  font-size: 3em;
+/* BASE */
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: calc(var(--bar) + 16px); }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 17px/1.45 var(--body);
 }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.1; }
+.hidden { display: none; }
+:focus-visible { outline: 3px solid var(--honey); outline-offset: 2px; }
 
-main {
-  margin-top: 3em;
-}
-
-/*UTILITY BAR*/
+/* UTILITY BAR */
 #utility-bar {
-  position: fixed;
+  position: sticky;
   top: 0;
+  z-index: 5;
   display: flex;
-  justify-content: space-around;
-  width: 65%;
-  height: 2.5em;
-  background-color: darkgreen;
-  font-size: 1.25em;
-  margin: 0 17.5%;
-  border-radius: 0 0 10px 10px;
-  border: 2px solid black;
-  border-top: none;
+  justify-content: center;
+  gap: clamp(0px, 2vw, 24px);
+  height: var(--bar);
+  background: var(--canopy-deep);
+  color: #fff;
   user-select: none;
 }
-
-#utility-bar a,
-#utility-bar span {
+#utility-bar a, #utility-bar span {
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(8px, 2vw, 16px);
+  color: inherit;
+  font-weight: 700;
   text-decoration: none;
-  color: goldenrod;
-  padding: 0.625em 1em 0 1em;
+}
+#utility-bar span { opacity: 0.55; font-weight: 400; } /* no glossary yet */
+#utility-bar a:hover { background: var(--canopy); }
+/* A chosen playbook marks its link as done */
+body:has(#Bloodline-choice .selected-playbook) #ub-bloodline::after,
+body:has(#Origin-choice .selected-playbook) #ub-origin::after,
+body:has(#Post-choice .selected-playbook) #ub-post::after {
+  content: "\2713";
+  margin-left: 6px;
+  color: var(--honey);
 }
 
-#utility-bar a:hover,
-#utility-bar span:hover {
-  background: yellowgreen;
-  color: black;
+/* HEADER */
+header {
+  background: linear-gradient(#f3c85b, #f9e5a4);
+  text-align: center;
+  padding-top: clamp(28px, 4vw, 48px);
+  overflow: hidden;
+}
+header h1 {
+  font: 700 clamp(40px, 6vw, 68px) / 1 var(--display);
+  color: var(--canopy-deep);
+  padding: 0 16px;
+}
+#opening { max-width: 62ch; margin: 12px auto 0; padding: 0 16px; }
+.canopy { display: block; width: 100%; height: clamp(170px, 19vw, 260px); }
+
+/* LAYOUT */
+main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 40px clamp(16px, 3vw, 32px) 80px;
+}
+.playbook { margin-bottom: 64px; }
+.playbook-title {
+  font: 700 48px/1 var(--display);
+  color: var(--accent);
+}
+.playbook-blurb { max-width: 66ch; margin: 8px 0 20px; font-size: 18px; }
+
+/* CARD GRIDS */
+.btn-spread {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col, 230px)), 1fr));
+  gap: 12px;
+}
+.skill-grid { --col: 132px; }
+.resource-grid { --col: 190px; }
+.drive-grid, .mire-grid { --col: 270px; }
+
+/* SELECTABLE CARDS: one resting, hover and selected state for all */
+.playbook-choice-btn, .edges, .resources, .drives, .mires,
+.Bloodline-aspect, .Origin-aspect, .Post-aspect {
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.playbook-choice-btn:hover, .edges:hover, .resources:hover, .drives:hover,
+.mires:hover, .Bloodline-aspect:hover, .Origin-aspect:hover, .Post-aspect:hover {
+  border-color: var(--accent);
+  box-shadow: 0 3px 0 var(--accent);
+}
+.selected-playbook, .selected-edge, .selected-aspect,
+.selected-resource, .selected-drive, .selected-mire {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.playbook-choice-btn h2 { font: 700 28px/1 var(--display); color: var(--accent); }
+.playbook-choice-btn p { margin-top: 6px; font-size: 16px; }
+.playbook-choice-btn.selected-playbook h2 { color: inherit; }
+
+/* OPTION GROUPS */
+.option-group { margin-top: 32px; }
+.option-group > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--accent);
+  font-size: 23px;
+  font-weight: 800;
+}
+.option-group > h3 small { font-size: 16px; font-weight: 400; color: var(--ink-soft); }
+/* Tick a group once its quota is met */
+.option-group:has(.selected-edge, .selected-drive, .selected-mire,
+  .selected-aspect ~ .selected-aspect, .selected-resource ~ .selected-resource) > h3::after {
+  content: "\2713 Done";
+  margin-left: auto;
+  font-size: 16px;
+  color: var(--accent);
 }
 
-/* MODAL STYLE */
+.btn-spread h3 { font-size: 19px; font-weight: 800; }
+.edges p { font-size: 16px; }
+.aspect-grid p { margin-top: 6px; font-size: 16px; }
+.aspect-grid h3 + p { margin-top: 2px; font-weight: 700; color: var(--accent); }
+.aspect-grid .selected-aspect h3 + p { color: inherit; }
+.resources p:first-child { font-size: 15px; color: var(--ink-soft); }
+.resources p:last-child { font-weight: 700; }
+.resources.selected-resource p:first-child { color: inherit; }
+
+/* Edge already taken by another playbook */
+.locked-edge {
+  background: transparent;
+  border-style: dashed;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+.locked-edge::after { content: "Taken by another playbook"; font-size: 15px; font-style: italic; }
+
+/* SKILLS */
+.skill-counter {
+  display: grid;
+  grid-template: "name name name" auto "minus counter plus" 44px "pips pips pips" 24px / 44px 1fr 44px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  text-align: center;
+  user-select: none;
+}
+.skill-name { grid-area: name; padding-top: 8px; font-weight: 700; }
+.skill-val-dec-btn, .skill-value, .skill-val-inc-btn {
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+.skill-val-dec-btn { grid-area: minus; }
+.skill-val-inc-btn { grid-area: plus; }
+.skill-value { grid-area: counter; font-weight: 800; }
+.skill-val-dec-btn, .skill-val-inc-btn { color: var(--accent); cursor: pointer; }
+.skill-val-dec-btn:hover, .skill-val-inc-btn:hover { background: var(--accent); color: #fff; }
+.skill-pips { grid-area: pips; font-size: 24px; font-weight: 800; line-height: 30px; color: var(--accent); }
+.skill-counter:not(:has(.skill-pips:empty)) { border-color: var(--accent); }
+
+/* CHARACTER SHEET: slide-over on small screens */
 #modal-container {
   display: none;
   position: fixed;
-  z-index: 1;
-  left: 0;
+  inset: 0;
+  z-index: 10;
+  background: rgb(10 30 22 / 0.75);
+}
+/* Clicks on this pseudo-element count as clicks on the backdrop, so it closes */
+#modal-container::after {
+  content: "\00d7";
+  position: absolute;
   top: 0;
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-  background-color: rgb(0, 0, 0, 0.7);
+  left: 0;
+  width: 52px;
+  line-height: 52px;
+  text-align: center;
+  font-size: 36px;
+  color: #fff;
+  cursor: pointer;
 }
-
 #modal-content {
-  background-color: #fefefe;
-  margin: 15% auto;
+  width: min(400px, 100% - 52px);
+  height: 100%;
+  margin-left: auto;
   padding: 20px;
-  border: 5px solid orangered;
-  width: 80%;
+  overflow: auto;
+  background: var(--canopy);
+  color: #fff;
+}
+#modal-content > h2 { font: 700 34px/1 var(--display); color: var(--honey); }
+#display-character { scroll-margin-top: 80px; }
+.display-el { margin-top: 14px; padding: 12px 14px; background: var(--card); color: var(--ink); border-radius: 6px; }
+.display-el p { display: grid; grid-template-columns: 84px 1fr; font-size: 16px; line-height: 1.35; padding: 3px 0; color: var(--ink-soft); }
+.display-el span { color: var(--ink); font-weight: 500; }
+.display-el span:empty::before { content: "\2013"; color: var(--ink-soft); }
+.display-el span br:first-child { display: none; }
+.display-el .display-name { align-items: baseline; }
+.display-name span { font: 700 26px/1 var(--display); color: var(--accent); }
+
+/* Docked beside the choices on wide screens */
+@media (min-width: 1080px) {
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 36px; }
+  .playbook { grid-column: 1; }
+  #modal-container {
+    display: block !important;
+    grid-area: 1 / 2 / span 3;
+    position: sticky;
+    top: calc(var(--bar) + 16px);
+    align-self: start;
+    z-index: 1;
+    background: none;
+  }
+  #modal-container::after { content: none; }
+  #modal-content { width: auto; height: auto; max-height: calc(100vh - var(--bar) - 32px); border-radius: 8px; }
+  #ub-display { display: none !important; }
 }
 
-/* Playbook choice button areas */
-.btn-spread {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1em 0.5em;
-  justify-content: space-around;
-}
-
-.playbook-choice-btn {
-  width: 220px;
-  border: 3px solid black;
-  border-radius: 10px;
-  user-select: none;
-  padding: 0 1em;
-}
-
-.selected-playbook {
-  background-color: red;
-}
-
-.selected-edge {
-  background-color: turquoise;
-}
-
-.selected-aspect {
-  background-color: rgb(199, 193, 106);
-}
-
-.selected-resource {
-  background-color: plum;
-}
-
-.selected-drive {
-  background-color: salmon;
-}
-
-.selected-mire {
-  background-color: lightgrey;
-}
-
-.locked-edge {
-  background-color: darkslategray;
-  color: beige;
-  pointer-events: none;
-}
-
-.edges {
-  width: 230px;
-  border: 2px solid black;
-  border-radius: 10px;
-  user-select: none;
-  padding: 0 1em;
-}
-
-.resources,
-.drives,
-.mires {
-  border: 2px black solid;
-  padding: 0.25em;
-  border-radius: 1em;
-  user-select: none;
-}
-
-.Bloodline-aspect,
-.Origin-aspect,
-.Post-aspect {
-  width: 230px;
-  border: 2px solid black;
-  border-radius: 10px;
-  user-select: none;
-  padding: 0 1em;
-  user-select: none;
-}
-
-#Bloodline-options,
-#Origin-options,
-#Post-options {
-  margin: 20px 80px;
-  padding: 10px;
-  border: 2px solid gray;
-  border-radius: 15px;
-}
-
-#Bloodline-display,
-#Origin-display,
-#Post-display {
-  border: 1px solid black;
-  border-radius: 10%;
-  padding: 0.5em;
-  min-width: 20%;
-  max-width: 25%;
-  text-align: center;
-}
-
-/*Skill specific styles*/
-.skill-name {
-  grid-area: name;
-  border-bottom: 1px solid black;
-  text-align: center;
-  margin-top: 5px;
-  user-select: none;
-}
-
-.skill-val-dec-btn {
-  grid-area: minus;
-  display: flex;
-  align-items: center;
-  font-size: 1.5em;
-  user-select: none;
-}
-
-.skill-value {
-  grid-area: counter;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 1.5em;
-  user-select: none;
-}
-
-.skill-val-inc-btn {
-  grid-area: plus;
-  display: flex;
-  justify-content: end;
-  align-items: center;
-  font-size: 1.5em;
-  user-select: none;
-}
-
-.skill-pips {
-  grid-area: pips;
-  display: flex;
-  justify-content: space-around;
-  border-top: 1px black solid;
-  min-height: 1.1em;
-  user-select: none;
-}
-
-.skill-val-dec-btn:hover {
-  background-color: red;
-  cursor: pointer;
-  user-select: none;
-}
-
-.skill-val-inc-btn:hover {
-  background-color: green;
-  cursor: pointer;
-  user-select: none;
-}
-
-.skill-counter {
-  display: grid;
-  grid-template-areas:
-    "name name name name name"
-    "minus minus counter plus plus"
-    "minus minus counter plus plus"
-    "minus minus counter plus plus"
-    "minus minus counter plus plus"
-    "minus minus counter plus plus"
-    "pips pips pips pips pips";
-  border: 2px solid black;
-  width: 120px;
-  height: 100px;
-  border-radius: 10px;
-}
+footer { height: 48px; background: var(--canopy); }
+@media (max-width: 480px) { #ub-glossary { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
